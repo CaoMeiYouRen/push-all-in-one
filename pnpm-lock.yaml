@@ -53,8 +53,8 @@ importers:
         specifier: 9.1.0
         version: 9.1.0(supports-color@8.1.1)
       nodemailer:
-        specifier: ^10.0.6
-        version: 10.2.1
+        specifier: ^10.6.1
+        version: 10.6.1
       socks-proxy-agent:
         specifier: ^10.0.0
         version: 10.1.0(supports-color@8.1.1)
@@ -2692,8 +2692,8 @@ packages:
     resolution: {integrity: sha512-kXs9Go0cah0qHVV2v389IXQLdLCeE1xfFtjOAF+iobu0OIoG1pje8At2vMHyaPMiPMnG/LWP50twML21eMcAag==}
     engines: {node: '>= 0.4'}
 
-  nodemailer@10.2.1:
-    resolution: {integrity: sha512-ZrDNsPFoDMwefNs7sJwrYiEJ/CG4ClJWDZv05iNJsEBWa8GRDry1QJHTJxsuTAY9eDDKjX4k+q3SxslXJOao7w==}
+  nodemailer@10.6.1:
+    resolution: {integrity: sha512-d7kfFfS/tR4Aca+SBvRaQ+MXKNv7d2JiRe5TxaRcFT/kYMh4GGPnW9aKksTIEvyEbA7d/7HYWE4YPDEHxzJj/g==}
     engines: {node: '>=20.0.0'}
 
   normalize-package-data@6.0.2:
@@ -6588,7 +6588,7 @@ snapshots:
       object.entries: 1.1.9
       semver: 6.3.1
 
-  nodemailer@10.2.1: {}
+  nodemailer@10.6.1: {}
 
   normalize-package-data@6.0.2:
     dependencies:
