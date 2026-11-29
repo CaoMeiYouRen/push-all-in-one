@@ -4,6 +4,7 @@ import { ajax } from '@/utils/ajax'
 import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
+import { maskSecret } from '@/utils/helper'
 
 const Debugger = debug('push:server-chan-v3')
 
@@ -101,7 +102,7 @@ export class ServerChanV3 implements Send {
         const { SERVER_CHAN_V3_SENDKEY } = config
         const sendkey = SERVER_CHAN_V3_SENDKEY
         this.sendkey = sendkey
-        Debugger('set sendkey: "%s"', sendkey)
+        Debugger('set sendkey: "%s"', maskSecret(sendkey))
         // 根据 configSchema 验证 config
         validate(config, ServerChanV3.configSchema)
         this.uid = this.sendkey.match(/^sctp(\d+)t/)?.[1] || ''

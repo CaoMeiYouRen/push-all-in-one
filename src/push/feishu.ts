@@ -4,6 +4,7 @@ import { ajax } from '@/utils/ajax'
 import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
+import { maskSecret } from '@/utils/helper'
 
 const Debugger = debug('push:feishu')
 
@@ -204,7 +205,7 @@ export class Feishu implements Send {
             throw new Error(msg || '获取 tenant_access_token 失败！')
         }
         this.expiresTime = Date.now() + expire * 1000
-        Debugger('获取 tenant_access_token 成功: %s', tenant_access_token)
+        Debugger('获取 tenant_access_token 成功: %s', maskSecret(tenant_access_token))
         return tenant_access_token as string
     }
 

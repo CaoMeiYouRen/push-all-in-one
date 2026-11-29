@@ -5,6 +5,7 @@ import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
 import { rfc2047Encode } from '@/utils/crypto'
+import { maskSecret, maskSensitiveData } from '@/utils/helper'
 
 const Debugger = debug('push:ntfy')
 
@@ -333,7 +334,7 @@ export class Ntfy implements Send {
         this.NTFY_URL = NTFY_URL
         this.NTFY_TOPIC = NTFY_TOPIC
         this.NTFY_AUTH = NTFY_AUTH
-        Debugger('set NTFY_URL: "%s", NTFY_TOPIC: "%s", NTFY_AUTH: "%s"', NTFY_URL, NTFY_TOPIC, NTFY_AUTH)
+        Debugger('set NTFY_URL: "%s", NTFY_TOPIC: "%s", NTFY_AUTH: "%s"', maskSecret(NTFY_URL), maskSecret(NTFY_TOPIC), maskSecret(NTFY_AUTH))
         // 根据 configSchema 验证 config
         validate(config, Ntfy.configSchema)
     }
@@ -403,7 +404,7 @@ export class Ntfy implements Send {
             headers['Content-Length'] = file.size
             headers['Content-Disposition'] = `attachment; filename="${file.name}"`
         }
-        Debugger('headers: "%o"', headers)
+        Debugger('headers: "%o"', maskSensitiveData(headers))
         const data = desp || body || message
         Debugger('data: "%s"', data)
         const url = new URL(this.NTFY_TOPIC, this.NTFY_URL).toString()

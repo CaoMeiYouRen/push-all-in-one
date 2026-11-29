@@ -4,6 +4,7 @@ import { Send } from '@/interfaces/send'
 import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
+import { maskSensitiveData } from '@/utils/helper'
 
 const Debugger = debug('push:custom-email')
 
@@ -165,7 +166,7 @@ export class CustomEmail implements Send {
 
     constructor(config: CustomEmailConfig) {
         this.config = config
-        Debugger('CustomEmailConfig: %o', config)
+        Debugger('CustomEmailConfig: %o', maskSensitiveData(config))
         // 根据 configSchema 验证 config
         validate(config, CustomEmail.configSchema)
         const { EMAIL_AUTH_USER, EMAIL_AUTH_PASS, EMAIL_HOST, EMAIL_PORT } = this.config

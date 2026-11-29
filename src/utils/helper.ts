@@ -110,7 +110,7 @@ export function maskSecret(secret: string | null | undefined): string {
     return `${secret.slice(0, 4)}***`
 }
 
-const SENSITIVE_KEY_PATTERN = /secret|token|password|passwd|pass|auth|key|webhook/i
+const SENSITIVE_KEY_PATTERN = /secret|token|password|passwd|pass|auth|key|webhook|url|proxy|cookie|session/i
 
 /**
  * 递归脱敏对象中的敏感字段

@@ -4,6 +4,7 @@ import { ajax } from '@/utils/ajax'
 import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
+import { maskSecret } from '@/utils/helper'
 
 const Debugger = debug('push:i-got')
 
@@ -137,7 +138,7 @@ export class IGot implements Send {
     constructor(config: IGotConfig) {
         const { I_GOT_KEY } = config
         this.I_GOT_KEY = I_GOT_KEY
-        Debugger('set I_GOT_KEY: "%s"', I_GOT_KEY)
+        Debugger('set I_GOT_KEY: "%s"', maskSecret(I_GOT_KEY))
         // 根据 configSchema 验证 config
         validate(config, IGot.configSchema)
     }

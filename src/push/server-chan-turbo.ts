@@ -4,6 +4,7 @@ import { ajax } from '@/utils/ajax'
 import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
+import { maskSecret } from '@/utils/helper'
 
 const Debugger = debug('push:server-chan-turbo')
 
@@ -133,7 +134,7 @@ export class ServerChanTurbo implements Send {
     constructor(config: ServerChanTurboConfig) {
         const { SERVER_CHAN_TURBO_SENDKEY } = config
         this.SCTKEY = SERVER_CHAN_TURBO_SENDKEY
-        Debugger('set SCTKEY: "%s"', this.SCTKEY)
+        Debugger('set SCTKEY: "%s"', maskSecret(this.SCTKEY))
         // 根据 configSchema 验证 config
         validate(config, ServerChanTurbo.configSchema)
     }

@@ -1,7 +1,7 @@
 import debug from 'debug'
 import { Send } from '@/interfaces/send'
 import { ajax } from '@/utils/ajax'
-import { warn } from '@/utils/helper'
+import { warn, maskSecret } from '@/utils/helper'
 import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
@@ -181,7 +181,7 @@ export class OneBot implements Send {
         const { ONE_BOT_BASE_URL, ONE_BOT_ACCESS_TOKEN } = config
         this.ONE_BOT_BASE_URL = ONE_BOT_BASE_URL
         this.ONE_BOT_ACCESS_TOKEN = ONE_BOT_ACCESS_TOKEN
-        Debugger('set ONE_BOT_BASE_URL: "%s", ONE_BOT_ACCESS_TOKEN: "%s"', ONE_BOT_BASE_URL, ONE_BOT_ACCESS_TOKEN)
+        Debugger('set ONE_BOT_BASE_URL: "%s", ONE_BOT_ACCESS_TOKEN: "%s"', ONE_BOT_BASE_URL, maskSecret(ONE_BOT_ACCESS_TOKEN))
         // 根据 configSchema 验证 config
         validate(config, OneBot.configSchema)
         if (!this.ONE_BOT_ACCESS_TOKEN) {

@@ -4,7 +4,7 @@ import { ajax } from '@/utils/ajax'
 import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
-import { maskSensitiveData } from '@/utils/helper'
+import { maskSecret, maskSensitiveData } from '@/utils/helper'
 
 const Debugger = debug('push:discord')
 
@@ -106,7 +106,7 @@ export class Discord implements Send {
      */
     constructor(config: DiscordConfig) {
         const { DISCORD_WEBHOOK, PROXY_URL } = config
-        Debugger('DISCORD_WEBHOOK: %s, PROXY_URL: %s', DISCORD_WEBHOOK, PROXY_URL)
+        Debugger('DISCORD_WEBHOOK: %s, PROXY_URL: %s', maskSecret(DISCORD_WEBHOOK), PROXY_URL)
         this.DISCORD_WEBHOOK = DISCORD_WEBHOOK
         if (PROXY_URL) {
             this.proxyUrl = PROXY_URL

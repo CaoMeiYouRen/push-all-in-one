@@ -6,6 +6,43 @@ import { isHttpURL, isSocksUrl, logger, maskSensitiveData } from './helper'
 
 const Debugger = debug('push:ajax')
 
+/**
+ * 提取 URL 的 origin，避免日志中输出 path/query 里携带的密钥
+ *
+ * @author CaoMeiYouRen
+ * @date 2026-11-29
+ * @param url 请求地址
+ * @param [baseURL] 基础地址
+ */
+function getOrigin(url?: string, baseURL?: string): string {
+    if (!url) {
+        return ''
+    }
+    try {
+        return new URL(url, baseURL || undefined).origin
+    } catch {
+        return ''
+    }
+}
+
+/**
+ * 将响应体格式化为单行日志，避免对象被完整展开
+ *
+ * @author CaoMeiYouRen
+ * @date 2026-11-29
+ * @param data 响应体
+ */
+function formatResponseData(data: unknown): string {
+    if (typeof data === 'string') {
+        return data
+    }
+    try {
+        return JSON.stringify(data)
+    } catch {
+        return String(data)
+    }
+}
+
 interface AjaxConfig {
     url: string
     query?: Record<string, unknown>
@@ -27,7 +64,10 @@ interface AjaxConfig {
  */
 export async function ajax<T = any>(config: AjaxConfig): Promise<AxiosResponse<T>> {
     try {
-        Debugger('ajax config: %O', maskSensitiveData(config))
+        Debugger('ajax config: %O', {
+            ...maskSensitiveData(config),
+            url: getOrigin(config.url, config.baseURL),
+        })
         const { url, query = {}, method = 'GET', baseURL = '', proxyUrl } = config
         const headers = (config.headers || {}) as AxiosRequestHeaders
         let { data = {} } = config
@@ -71,7 +111,12 @@ export async function ajax<T = any>(config: AjaxConfig): Promise<AxiosResponse<T
     } catch (error) {
         const err = error as { response?: AxiosResponse }
         if (err?.response) {
-            logger.error(err.response)
+            const { status, statusText, data: responseData, config: responseConfig } = err.response
+            const method = (responseConfig?.method || 'request').toUpperCase()
+            const origin = getOrigin(responseConfig?.url, responseConfig?.baseURL)
+            // 只记录定位问题所需的信息，禁止输出 config/request，避免泄露 url/query/body/header 中的密钥
+            logger.error(`[ajax] ${method} ${origin} ${status} ${statusText}: ${formatResponseData(maskSensitiveData(responseData))}`)
+            Debugger('error response: %O', { status, statusText, data: maskSensitiveData(responseData) })
             return err.response
         }
         throw error

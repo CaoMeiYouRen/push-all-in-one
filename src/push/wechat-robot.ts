@@ -4,6 +4,7 @@ import { ajax } from '@/utils/ajax'
 import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
+import { maskSecret } from '@/utils/helper'
 
 const Debugger = debug('push:wechat-robot')
 
@@ -93,7 +94,7 @@ export class WechatRobot implements Send {
     constructor(config: WechatRobotConfig) {
         const { WECHAT_ROBOT_KEY } = config
         this.WECHAT_ROBOT_KEY = WECHAT_ROBOT_KEY
-        Debugger('set WECHAT_ROBOT_KEY: "%s"', WECHAT_ROBOT_KEY)
+        Debugger('set WECHAT_ROBOT_KEY: "%s"', maskSecret(WECHAT_ROBOT_KEY))
         // 根据 configSchema 验证 config
         validate(config, WechatRobot.configSchema)
     }

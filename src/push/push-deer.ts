@@ -4,6 +4,7 @@ import { ajax } from '@/utils/ajax'
 import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
+import { maskSecret } from '@/utils/helper'
 
 const Debugger = debug('push:push-deer')
 
@@ -130,7 +131,7 @@ export class PushDeer implements Send {
         const { PUSH_DEER_PUSH_KEY, PUSH_DEER_ENDPOINT } = config
         this.PUSH_DEER_PUSH_KEY = PUSH_DEER_PUSH_KEY
         this.PUSH_DEER_ENDPOINT = PUSH_DEER_ENDPOINT || 'https://api2.pushdeer.com'
-        Debugger('set PUSH_DEER_PUSH_KEY: "%s", PUSH_DEER_ENDPOINT: "%s"', PUSH_DEER_PUSH_KEY, PUSH_DEER_ENDPOINT)
+        Debugger('set PUSH_DEER_PUSH_KEY: "%s", PUSH_DEER_ENDPOINT: "%s"', maskSecret(PUSH_DEER_PUSH_KEY), PUSH_DEER_ENDPOINT)
         // 根据 configSchema 验证 config
         validate(config, PushDeer.configSchema)
     }

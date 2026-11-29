@@ -1,6 +1,6 @@
 import debug from 'debug'
 import { Send } from '@/interfaces/send'
-import { warn, maskSensitiveData } from '@/utils/helper'
+import { warn, maskSecret, maskSensitiveData } from '@/utils/helper'
 import { ajax } from '@/utils/ajax'
 import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
@@ -254,7 +254,7 @@ export class WechatApp implements Send {
             throw new Error(data?.errmsg || '获取 access_token 失败！')
         }
         const { access_token, expires_in = 7200 } = data
-        Debugger('获取 access_token 成功: %s', access_token)
+        Debugger('获取 access_token 成功: %s', maskSecret(access_token))
         this.extendexpiresTime(expires_in)
         return access_token
     }

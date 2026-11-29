@@ -4,6 +4,7 @@ import { ajax } from '@/utils/ajax'
 import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
+import { maskSecret } from '@/utils/helper'
 
 const Debugger = debug('push:qmsg')
 
@@ -135,7 +136,7 @@ export class Qmsg implements Send {
     constructor(config: QmsgConfig) {
         const { QMSG_KEY } = config
         this.QMSG_KEY = QMSG_KEY
-        Debugger('set QMSG_KEY: "%s"', QMSG_KEY)
+        Debugger('set QMSG_KEY: "%s"', maskSecret(QMSG_KEY))
         // 根据 configSchema 验证 config
         validate(config, Qmsg.configSchema)
     }

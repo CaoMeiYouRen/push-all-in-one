@@ -4,6 +4,7 @@ import { ajax } from '@/utils/ajax'
 import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
+import { maskSecret, maskSensitiveData } from '@/utils/helper'
 
 const Debugger = debug('push:push-plus')
 /**
@@ -204,7 +205,7 @@ export class PushPlus implements Send {
     constructor(config: PushPlusConfig) {
         const { PUSH_PLUS_TOKEN } = config
         this.PUSH_PLUS_TOKEN = PUSH_PLUS_TOKEN
-        Debugger('set PUSH_PLUS_TOKEN: "%s"', PUSH_PLUS_TOKEN)
+        Debugger('set PUSH_PLUS_TOKEN: "%s"', maskSecret(PUSH_PLUS_TOKEN))
         // 根据 configSchema 验证 config
         validate(config, PushPlus.configSchema)
     }
@@ -219,7 +220,7 @@ export class PushPlus implements Send {
      * @param [option] 额外推送选项
      */
     send(title: string, desp: string = '', option?: PushPlusOption): Promise<SendResponse<PushPlusResponse>> {
-        Debugger('title: "%s", desp: "%s", option: "%o"', title, desp, option)
+        Debugger('title: "%s", desp: "%s", option: "%o"', title, desp, maskSensitiveData(option))
         const { template = 'html', channel = 'wechat', ...args } = option || {}
         const content = desp || title
         return ajax({

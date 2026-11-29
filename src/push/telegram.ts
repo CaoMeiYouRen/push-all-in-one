@@ -4,6 +4,7 @@ import { ajax } from '@/utils/ajax'
 import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
+import { maskSensitiveData } from '@/utils/helper'
 
 const Debugger = debug('push:telegram')
 
@@ -173,7 +174,7 @@ export class Telegram implements Send {
     proxyUrl?: string
 
     constructor(config: TelegramConfig) {
-        Debugger('config: %O', config)
+        Debugger('config: %O', maskSensitiveData(config))
         Object.assign(this, config)
         // 根据 configSchema 验证 config
         validate(config, Telegram.configSchema)

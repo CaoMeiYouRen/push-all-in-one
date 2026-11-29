@@ -4,6 +4,7 @@ import { ajax } from '@/utils/ajax'
 import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
+import { maskSecret } from '@/utils/helper'
 
 const Debugger = debug('push:xi-zhi')
 
@@ -53,7 +54,7 @@ export class XiZhi implements Send {
     constructor(config: XiZhiConfig) {
         const { XI_ZHI_KEY } = config
         this.XI_ZHI_KEY = XI_ZHI_KEY
-        Debugger('set XI_ZHI_KEY: "%s"', XI_ZHI_KEY)
+        Debugger('set XI_ZHI_KEY: "%s"', maskSecret(XI_ZHI_KEY))
         // 根据 configSchema 验证 config
         validate(config, XiZhi.configSchema)
     }
