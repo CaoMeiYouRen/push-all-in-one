@@ -1,5 +1,12 @@
 # push-all-in-one
 
+## [4.7.1](https://github.com/CaoMeiYouRen/push-all-in-one/compare/v4.7.0...v4.7.1) (2026-11-29)
+
+
+### 🐛 Bug 修复
+
+* 修复推送失败时日志泄露密钥 ([5855ffb](https://github.com/CaoMeiYouRen/push-all-in-one/commit/5855ffb))
+
 # [4.7.0](https://github.com/CaoMeiYouRen/push-all-in-one/compare/v4.6.1...v4.7.0) (2026-10-22)
 
 
