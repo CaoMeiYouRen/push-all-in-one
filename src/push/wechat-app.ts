@@ -1,6 +1,6 @@
 import debug from 'debug'
 import { Send } from '@/interfaces/send'
-import { warn, maskSecret, maskSensitiveData } from '@/utils/helper'
+import { warn, maskSecret } from '@/utils/helper'
 import { ajax } from '@/utils/ajax'
 import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
@@ -236,7 +236,7 @@ export class WechatApp implements Send {
     private expiresTime: number
 
     constructor(config: WechatAppConfig) {
-        Debugger('config: %O', maskSensitiveData(config))
+        Debugger('config keys: %O', Object.keys(config))
         // 只赋值白名单字段，避免 config 覆盖 ACCESS_TOKEN/expiresTime 等内部状态
         this.WECHAT_APP_CORPID = config.WECHAT_APP_CORPID
         this.WECHAT_APP_SECRET = config.WECHAT_APP_SECRET

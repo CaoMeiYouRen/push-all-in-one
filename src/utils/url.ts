@@ -90,7 +90,11 @@ function normalizeHostname(hostname: string): string {
     if (host.startsWith('[') && host.endsWith(']')) {
         host = host.slice(1, -1)
     }
-    return host.replace(/\.+$/, '')
+    let end = host.length
+    while (end > 0 && host.charCodeAt(end - 1) === 46) { // 46 = '.'
+        end--
+    }
+    return host.slice(0, end)
 }
 
 function assertHostAllowed(hostname: string, options: SafeUrlOptions = {}): void {

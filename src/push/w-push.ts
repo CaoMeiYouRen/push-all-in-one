@@ -4,7 +4,7 @@ import { ajax } from '@/utils/ajax'
 import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
-import { maskSecret } from '@/utils/helper'
+
 
 const Debugger = debug('push:w-push')
 
@@ -121,7 +121,7 @@ export class WPush implements Send {
     constructor(config: WPushConfig) {
         const { WPUSH_APIKEY } = config
         this.WPUSH_APIKEY = WPUSH_APIKEY
-        Debugger('set WPUSH_APIKEY: "%s"', maskSecret(WPUSH_APIKEY))
+        Debugger('WPUSH_APIKEY configured: %s', Boolean(WPUSH_APIKEY))
         validate(config, WPush.configSchema)
     }
 
