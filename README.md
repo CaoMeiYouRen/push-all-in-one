@@ -78,6 +78,17 @@ npm i push-all-in-one -S
 
 > 不知道如何设置配置？请前往 [push-all-in-cloud 配置生成器](https://push.cmyr.dev/) 在线生成 `push-all-in-one` 和 `push-all-in-cloud` 通用配置。
 
+## 🔐 安全说明 / Security
+
+`push-all-in-one` 会代表调用方访问第三方服务并携带令牌，请按以下边界使用：
+
+1. **`config` 与 `option` 必须来自可信来源**。它们不是普通消息参数：`option` 可能改变收件人、覆盖消息字段或触发渠道高级能力，`config` 决定请求目标。不要把终端用户输入直接传入 `config` / `option`。
+2. **多租户部署请开启严格 SSRF 模式**：设置 `PUSH_SSRF_ALLOW_PRIVATE_NETWORK=false`，拒绝私网、回环与单标签主机名。默认放行私网以兼容自托管 OneBot、PushDeer 与本地 SMTP；云元数据地址（如 `169.254.169.254`）始终拦截。重定向会逐跳校验，但库内不做 DNS 解析，无法防御 DNS rebinding，宿主要求更高时应自行在连接层校验。
+3. **优先使用 HTTPS**。PushPlus 已固定为 HTTPS；`NTFY_URL`、`PUSH_DEER_ENDPOINT`、`ONE_BOT_BASE_URL`、`DISCORD_WEBHOOK`、`runPushAllInCloud` 的 `baseUrl` 等可配置地址如使用 `http://`，令牌与消息会在链路上明文传输。
+4. **自定义邮件默认禁止高级选项**。`option` 中的 `attachments`、`headers` 等字段默认会被忽略，避免读取服务器本地文件或篡改邮件头；仅在调用方完全可信时设置 `EMAIL_ALLOW_ADVANCED_OPTIONS=true`。非 465 端口默认强制 STARTTLS，如确需明文连接请显式设置 `EMAIL_REQUIRE_TLS=false`。
+5. **注意 OneBot CQ 码**。`auto_escape` 默认为 `false`，消息中的 CQ 码会被机器人解析；当 `title` / `desp` 来自外部输入时，应先转义或显式设置 `auto_escape: true`。
+6. **生产环境不要开启 `DEBUG=push:*`**。库已对构造参数、响应令牌、请求体与消息正文做脱敏/摘要，但调试日志仍可能包含业务元数据。
+
 调用方式举例：
 
 ```ts
