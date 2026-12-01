@@ -8,6 +8,13 @@ import { maskSensitiveData } from '@/utils/helper'
 
 const Debugger = debug('push:custom-email')
 
+/**
+ * 默认允许透传到 nodemailer 的 option 字段。
+ * 其余字段（attachments、headers、alternatives 等）可能读取本地文件或篡改邮件头，
+ * 仅在 EMAIL_ALLOW_ADVANCED_OPTIONS=true 时放行。
+ */
+const SAFE_CUSTOM_EMAIL_OPTION_KEYS = ['to', 'from', 'subject', 'text', 'html'] as const
+
 export type CustomEmailType = 'text' | 'html'
 export interface CustomEmailConfig {
     /**
@@ -34,6 +41,11 @@ export interface CustomEmailConfig {
      * 发件端口
      */
     EMAIL_PORT: number
+    /**
+     * 是否允许 option 透传完整的 nodemailer Mail.Options。
+     * 默认关闭；仅在调用方完全可信时开启，避免 attachments/headers 等字段被滥用。
+     */
+    EMAIL_ALLOW_ADVANCED_OPTIONS?: boolean
 }
 
 export type CustomEmailConfigSchema = ConfigSchema<CustomEmailConfig>
@@ -90,6 +102,13 @@ export const customEmailConfigSchema: CustomEmailConfigSchema = {
         description: '发件端口',
         required: true,
         default: 465,
+    },
+    EMAIL_ALLOW_ADVANCED_OPTIONS: {
+        type: 'boolean',
+        title: '允许高级邮件选项',
+        description: '开启后 option 可透传完整的 nodemailer Mail.Options（含 attachments、headers 等），仅限调用方完全可信时使用；默认关闭',
+        required: false,
+        default: false,
     },
 } as const
 
@@ -164,6 +183,31 @@ export class CustomEmail implements Send {
 
     private transporter: Mail<SMTPSentMessageInfo, SMTPTransportOptions>
 
+    /**
+     * 过滤 option，默认只允许安全字段，防止 attachments/headers 等能力被外部输入利用
+     */
+    private sanitizeOption(option?: CustomEmailOption): CustomEmailOption {
+        if (!option || typeof option !== 'object') {
+            return {}
+        }
+        if (this.config.EMAIL_ALLOW_ADVANCED_OPTIONS) {
+            return option
+        }
+        const safeOption: CustomEmailOption = {}
+        const ignoredKeys: string[] = []
+        for (const [key, value] of Object.entries(option)) {
+            if ((SAFE_CUSTOM_EMAIL_OPTION_KEYS as readonly string[]).includes(key)) {
+                (safeOption as Record<string, unknown>)[key] = value
+            } else {
+                ignoredKeys.push(key)
+            }
+        }
+        if (ignoredKeys.length) {
+            Debugger('CustomEmail option 中的高风险字段已忽略: %o', ignoredKeys)
+        }
+        return safeOption
+    }
+
     constructor(config: CustomEmailConfig) {
         this.config = config
         Debugger('CustomEmailConfig: %o', maskSensitiveData(config))
@@ -201,12 +245,13 @@ export class CustomEmail implements Send {
      * @param [option] 额外选项
      */
     async send(title: string, desp?: string, option?: CustomEmailOption): Promise<SendResponse<SMTPSentMessageInfo>> {
-        Debugger('title: "%s", desp: "%s", option: %o', title, desp, option)
+        const safeOption = this.sanitizeOption(option)
+        Debugger('titleLength: %d, despLength: %d, optionKeys: %o', title?.length ?? 0, desp?.length ?? 0, Object.keys(safeOption))
         const { EMAIL_TYPE, EMAIL_TO_ADDRESS, EMAIL_AUTH_USER } = this.config
         if (!await this.transporter.verify()) {
             throw new Error('自定义邮件的发件配置无效')
         }
-        const { to: _to, ...args } = option || {}
+        const { to: _to, ...args } = safeOption
         const from = EMAIL_AUTH_USER
         const to = _to || EMAIL_TO_ADDRESS
         const type = EMAIL_TYPE

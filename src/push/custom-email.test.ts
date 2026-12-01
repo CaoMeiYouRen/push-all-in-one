@@ -76,6 +76,30 @@ describe('CustomEmail', () => {
         }))
     })
 
+    it('should ignore dangerous option fields by default', async () => {
+        const customEmail = new CustomEmail(emailConfig)
+        await customEmail.send('测试标题', '测试内容', {
+            attachments: [{ filename: 'passwd', path: '/etc/passwd' }],
+            headers: { 'X-Injected': '1' },
+            to: 'custom@example.com',
+        } as any)
+        const mail = mockedTransporter.sendMail.mock.calls[0][0]
+        expect(mail.to).toBe('custom@example.com')
+        expect(mail.attachments).toBeUndefined()
+        expect(mail.headers).toBeUndefined()
+    })
+
+    it('should pass advanced option fields when explicitly enabled', async () => {
+        const customEmail = new CustomEmail({ ...emailConfig, EMAIL_ALLOW_ADVANCED_OPTIONS: true })
+        await customEmail.send('测试标题', '测试内容', {
+            attachments: [{ filename: 'passwd', path: '/etc/passwd' }],
+            headers: { 'X-Injected': '1' },
+        } as any)
+        const mail = mockedTransporter.sendMail.mock.calls[0][0]
+        expect(mail.attachments).toEqual([{ filename: 'passwd', path: '/etc/passwd' }])
+        expect(mail.headers).toEqual({ 'X-Injected': '1' })
+    })
+
     it('should send html email when type is html', async () => {
         const customEmail = new CustomEmail({ ...emailConfig, EMAIL_TYPE: 'html' })
         await customEmail.send('测试标题', '<b>测试内容</b>')
