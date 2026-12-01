@@ -128,6 +128,30 @@ describe('ajax', () => {
         })).rejects.toThrow('network error')
     })
 
+    it('should strip request details from non-response errors', async () => {
+        const error = Object.assign(new Error('connect ECONNREFUSED'), {
+            code: 'ECONNREFUSED',
+            config: {
+                url: 'https://example.com/botSECRET/send',
+                headers: { Authorization: 'Bearer HEADER_SECRET' },
+                data: '{"token":"BODY_SECRET"}',
+            },
+            request: { _header: 'Authorization: Bearer HEADER_SECRET' },
+        })
+        mockedAxios.mockRejectedValue(error)
+        try {
+            await ajax({ url: 'https://example.com/api' })
+            throw new Error('should not reach here')
+        } catch (thrown) {
+            const sanitized = thrown as any
+            expect(sanitized.message).toBe('connect ECONNREFUSED')
+            expect(sanitized.code).toBe('ECONNREFUSED')
+            expect(sanitized.config).toBeUndefined()
+            expect(sanitized.request).toBeUndefined()
+            expect(JSON.stringify(sanitized)).not.toContain('SECRET')
+        }
+    })
+
     it('should reject cloud metadata urls before sending', async () => {
         await expect(ajax({
             url: 'http://169.254.169.254/latest/meta-data/',

@@ -45,6 +45,38 @@ function formatResponseData(data: unknown): string {
 }
 
 /**
+ * 清理 AxiosError 中的请求详情，避免宿主记录错误时泄露 Authorization、body 与 URL。
+ * 保留 message/name/stack/code/status 等定位问题所需字段。
+ */
+function sanitizeRequestError(error: unknown): unknown {
+    if (!error || typeof error !== 'object') {
+        return error
+    }
+    const candidate = error as { config?: unknown, request?: unknown }
+    try {
+        delete candidate.config
+        delete candidate.request
+    } catch {
+        // 属性不可删除时降级为包装错误
+    }
+    if (candidate.config === undefined && candidate.request === undefined) {
+        return error
+    }
+    const original = error as { message?: string, name?: string, stack?: string, code?: unknown, status?: unknown }
+    const sanitized = new Error(original.message || String(error))
+    sanitized.name = original.name || sanitized.name
+    if (original.stack) {
+        sanitized.stack = original.stack
+    }
+    Object.assign(sanitized, {
+        code: original.code,
+        status: original.status,
+        isAxiosError: true,
+    })
+    return sanitized
+}
+
+/**
  * 解析本次请求的最终目标 URL，用于请求前的安全校验。
  * 解析失败时返回 undefined，交由 axios 抛出原有错误。
  */
@@ -151,6 +183,6 @@ export async function ajax<T = any>(config: AjaxConfig): Promise<AxiosResponse<T
             Debugger('error response: %O', { status, statusText, data: maskSensitiveData(responseData) })
             return err.response
         }
-        throw error
+        throw sanitizeRequestError(error)
     }
 }
