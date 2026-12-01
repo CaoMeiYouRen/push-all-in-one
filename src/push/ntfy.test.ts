@@ -35,6 +35,23 @@ describe('Ntfy', () => {
         expect(config.data).toBe('测试内容')
     })
 
+    it('should not allow topic to override the target host', async () => {
+        const ntfy = new Ntfy({
+            NTFY_URL: 'https://ntfy.sh',
+            NTFY_TOPIC: '//evil.example/x',
+        })
+        await ntfy.send('标题', '内容')
+        const [config] = mockedAjax.mock.calls[0]
+        expect(config.url).toBe('https://ntfy.sh/evil.example%2Fx')
+    })
+
+    it('should reject metadata ntfy url', () => {
+        expect(() => new Ntfy({
+            NTFY_URL: 'http://169.254.169.254',
+            NTFY_TOPIC: 'test-topic',
+        })).toThrow('云元数据')
+    })
+
     it('should set auth and option headers', async () => {
         const ntfy = new Ntfy({
             ...ntfyConfig,

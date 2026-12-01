@@ -3,6 +3,7 @@ import debug from 'debug'
 import { HttpsProxyAgent } from 'https-proxy-agent'
 import { SocksProxyAgent } from 'socks-proxy-agent'
 import { isHttpURL, isSocksUrl, logger, maskSensitiveData } from './helper'
+import { assertSafeHttpUrl, assertSafeProxyUrl } from './url'
 
 const Debugger = debug('push:ajax')
 
@@ -43,6 +44,24 @@ function formatResponseData(data: unknown): string {
     }
 }
 
+/**
+ * 解析本次请求的最终目标 URL，用于请求前的安全校验。
+ * 解析失败时返回 undefined，交由 axios 抛出原有错误。
+ */
+function resolveTargetUrl(url: string, baseURL?: string): URL | undefined {
+    try {
+        if (/^[a-z][a-z\d+.-]*:/i.test(url)) {
+            return new URL(url)
+        }
+        if (baseURL) {
+            return new URL(url, baseURL)
+        }
+    } catch {
+        // 交给 axios 处理无效 URL
+    }
+    return undefined
+}
+
 interface AjaxConfig {
     url: string
     query?: Record<string, unknown>
@@ -69,6 +88,10 @@ export async function ajax<T = any>(config: AjaxConfig): Promise<AxiosResponse<T
             url: getOrigin(config.url, config.baseURL),
         })
         const { url, query = {}, method = 'GET', baseURL = '', proxyUrl } = config
+        const targetUrl = resolveTargetUrl(url, baseURL)
+        if (targetUrl) {
+            assertSafeHttpUrl(targetUrl)
+        }
         const headers = (config.headers || {}) as AxiosRequestHeaders
         let { data = {} } = config
 
@@ -83,10 +106,9 @@ export async function ajax<T = any>(config: AjaxConfig): Promise<AxiosResponse<T
             Debugger('HTTPS_PROXY: %s', process.env.HTTPS_PROXY)
             Debugger('SOCKS_PROXY: %s', process.env.SOCKS_PROXY)
             const { HTTP_PROXY, HTTPS_PROXY, SOCKS_PROXY } = process.env
-            if (proxyUrl && isHttpURL(proxyUrl)) {
-                httpAgent = new HttpsProxyAgent(proxyUrl)
-            } else if (proxyUrl && isSocksUrl(proxyUrl)) {
-                httpAgent = new SocksProxyAgent(proxyUrl)
+            if (proxyUrl && (isHttpURL(proxyUrl) || isSocksUrl(proxyUrl))) {
+                assertSafeProxyUrl(proxyUrl)
+                httpAgent = isHttpURL(proxyUrl) ? new HttpsProxyAgent(proxyUrl) : new SocksProxyAgent(proxyUrl)
             } else if (HTTPS_PROXY) {
                 httpAgent = new HttpsProxyAgent(HTTPS_PROXY)
             } else if (HTTP_PROXY) {
@@ -105,6 +127,16 @@ export async function ajax<T = any>(config: AjaxConfig): Promise<AxiosResponse<T
             httpAgent,
             httpsAgent: httpAgent,
             proxy: false,
+            // 重定向逐跳校验，避免公网地址 302 到内网/元数据地址
+            beforeRedirect: (redirectOptions: Record<string, any>) => {
+                const href = redirectOptions.href
+                    || (redirectOptions.protocol && redirectOptions.hostname
+                        ? `${redirectOptions.protocol}//${redirectOptions.hostname}${redirectOptions.path || ''}`
+                        : '')
+                if (href) {
+                    assertSafeHttpUrl(href)
+                }
+            },
         })
         Debugger('response data: %O', response.data)
         return response

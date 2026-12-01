@@ -6,6 +6,7 @@ import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
 import { rfc2047Encode } from '@/utils/crypto'
 import { maskSecret, maskSensitiveData } from '@/utils/helper'
+import { assertSafeHttpUrl } from '@/utils/url'
 
 const Debugger = debug('push:ntfy')
 
@@ -337,6 +338,7 @@ export class Ntfy implements Send {
         Debugger('set NTFY_URL: "%s", NTFY_TOPIC: "%s", NTFY_AUTH: "%s"', maskSecret(NTFY_URL), maskSecret(NTFY_TOPIC), maskSecret(NTFY_AUTH))
         // 根据 configSchema 验证 config
         validate(config, Ntfy.configSchema)
+        assertSafeHttpUrl(this.NTFY_URL)
     }
 
     async send(title: string, desp: string, option?: NtfyOption): Promise<SendResponse<NtfyResponse>> {
@@ -407,7 +409,14 @@ export class Ntfy implements Send {
         Debugger('headers: "%o"', maskSensitiveData(headers))
         const data = desp || body || message
         Debugger('data: "%s"', data)
-        const url = new URL(this.NTFY_TOPIC, this.NTFY_URL).toString()
+        // 主题只作为单个 path segment 拼接，避免 //host 或绝对 URL 覆盖 NTFY_URL
+        const topic = this.NTFY_TOPIC.replace(/^\/+|\/+$/g, '')
+        if (!topic) {
+            throw new Error('NTFY_TOPIC 不能为空')
+        }
+        const targetUrl = assertSafeHttpUrl(this.NTFY_URL)
+        targetUrl.pathname = `${targetUrl.pathname.replace(/\/+$/, '')}/${encodeURIComponent(topic)}`
+        const url = targetUrl.toString()
         const response = await ajax({
             url,
             method: 'POST',

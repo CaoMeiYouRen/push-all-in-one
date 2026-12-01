@@ -1,6 +1,7 @@
 import { ajax } from './utils/ajax'
 import { CustomEmail, Dingtalk, Discord, Feishu, IGot, Ntfy, OneBot, PushDeer, PushPlus, Qmsg, ServerChanTurbo, ServerChanV3, Telegram, WechatApp, WechatRobot, XiZhi, WxPusher, WPush } from './index'
 import { SendResponse } from '@/interfaces/response'
+import { assertSafeHttpUrl } from '@/utils/url'
 
 export const PushAllInOne = {
     CustomEmail,
@@ -88,7 +89,7 @@ export async function runPushAllInCloud<T extends PushType>(title: string, desp:
         config,
         option,
     }
-    const url = new URL(baseUrl)
+    const url = assertSafeHttpUrl(baseUrl)
     url.pathname = '/forward'
     const response = await ajax({
         url: url.toString(),

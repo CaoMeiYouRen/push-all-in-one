@@ -127,4 +127,34 @@ describe('ajax', () => {
             url: 'https://example.com/api',
         })).rejects.toThrow('network error')
     })
+
+    it('should reject cloud metadata urls before sending', async () => {
+        await expect(ajax({
+            url: 'http://169.254.169.254/latest/meta-data/',
+        })).rejects.toThrow('云元数据')
+        expect(mockedAxios).not.toHaveBeenCalled()
+    })
+
+    it('should reject private urls in strict mode', async () => {
+        process.env.PUSH_SSRF_ALLOW_PRIVATE_NETWORK = 'false'
+        await expect(ajax({
+            url: 'http://127.0.0.1:5700/send_msg',
+        })).rejects.toThrow('禁止访问内网地址')
+        expect(mockedAxios).not.toHaveBeenCalled()
+    })
+
+    it('should validate redirect targets', async () => {
+        await ajax({
+            url: 'https://example.com/api',
+        })
+        const [, config = {}] = mockedAxios.mock.calls[0]!
+        expect(() => (config.beforeRedirect as (options: Record<string, unknown>) => void)({ href: 'http://169.254.169.254/' })).toThrow('云元数据')
+    })
+
+    it('should reject non-http urls', async () => {
+        await expect(ajax({
+            url: 'file:///etc/passwd',
+        })).rejects.toThrow('不支持的协议')
+        expect(mockedAxios).not.toHaveBeenCalled()
+    })
 })

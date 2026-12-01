@@ -5,6 +5,7 @@ import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
 import { maskSensitiveData } from '@/utils/helper'
+import { assertSafeHost } from '@/utils/url'
 
 const Debugger = debug('push:custom-email')
 
@@ -213,6 +214,7 @@ export class CustomEmail implements Send {
         Debugger('CustomEmailConfig: %o', maskSensitiveData(config))
         // 根据 configSchema 验证 config
         validate(config, CustomEmail.configSchema)
+        assertSafeHost(this.config.EMAIL_HOST)
         const { EMAIL_AUTH_USER, EMAIL_AUTH_PASS, EMAIL_HOST, EMAIL_PORT } = this.config
         this.transporter = createTransport({
             host: EMAIL_HOST,

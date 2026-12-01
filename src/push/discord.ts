@@ -5,6 +5,7 @@ import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
 import { maskSecret, maskSensitiveData } from '@/utils/helper'
+import { assertSafeHttpUrl } from '@/utils/url'
 
 const Debugger = debug('push:discord')
 
@@ -113,6 +114,7 @@ export class Discord implements Send {
         }
         // 根据 configSchema 验证 config
         validate(config, Discord.configSchema)
+        assertSafeHttpUrl(this.DISCORD_WEBHOOK)
     }
 
     /**

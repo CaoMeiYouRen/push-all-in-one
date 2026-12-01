@@ -5,6 +5,7 @@ import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
 import { maskSecret } from '@/utils/helper'
+import { assertSafeHttpUrl } from '@/utils/url'
 
 const Debugger = debug('push:push-deer')
 
@@ -134,6 +135,7 @@ export class PushDeer implements Send {
         Debugger('set PUSH_DEER_PUSH_KEY: "%s", PUSH_DEER_ENDPOINT: "%s"', maskSecret(PUSH_DEER_PUSH_KEY), PUSH_DEER_ENDPOINT)
         // 根据 configSchema 验证 config
         validate(config, PushDeer.configSchema)
+        assertSafeHttpUrl(this.PUSH_DEER_ENDPOINT)
     }
 
     /**

@@ -2,6 +2,7 @@ import debug from 'debug'
 import { Send } from '@/interfaces/send'
 import { ajax } from '@/utils/ajax'
 import { warn, maskSecret } from '@/utils/helper'
+import { assertSafeHttpUrl } from '@/utils/url'
 import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
@@ -184,6 +185,7 @@ export class OneBot implements Send {
         Debugger('set ONE_BOT_BASE_URL: "%s", ONE_BOT_ACCESS_TOKEN: "%s"', ONE_BOT_BASE_URL, maskSecret(ONE_BOT_ACCESS_TOKEN))
         // 根据 configSchema 验证 config
         validate(config, OneBot.configSchema)
+        assertSafeHttpUrl(this.ONE_BOT_BASE_URL)
         if (!this.ONE_BOT_ACCESS_TOKEN) {
             warn('未提供 ONE_BOT_ACCESS_TOKEN ！出于安全原因，请务必设置 AccessToken！')
         }
