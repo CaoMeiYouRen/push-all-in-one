@@ -1,5 +1,12 @@
 # push-all-in-one
 
+## [4.7.3](https://github.com/CaoMeiYouRen/push-all-in-one/compare/v4.7.2...v4.7.3) (2026-12-01)
+
+
+### 🐛 Bug 修复
+
+* 修复 CodeQL 明文日志与多项式 ReDoS 告警 ([48bacd1](https://github.com/CaoMeiYouRen/push-all-in-one/commit/48bacd1))
+
 ## [4.7.2](https://github.com/CaoMeiYouRen/push-all-in-one/compare/v4.7.1...v4.7.2) (2026-12-01)
 
 
