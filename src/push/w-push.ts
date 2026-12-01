@@ -133,7 +133,7 @@ export class WPush implements Send {
      * @param [option] 额外推送选项
      */
     send(title: string, desp: string = '', option?: WPushOption): Promise<SendResponse<WPushResponse>> {
-        Debugger('title: "%s", desp: "%s", option: "%o"', title, desp, option)
+        Debugger('title: "%s", despLength: %d, optionKeys: %O', title, desp?.length ?? 0, option ? Object.keys(option) : [])
         const { channel = 'wechat', topic_code } = option || {}
         const content = desp || title
         const data: Record<string, string> = {

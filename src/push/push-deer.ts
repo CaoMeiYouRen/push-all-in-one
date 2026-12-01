@@ -146,7 +146,7 @@ export class PushDeer implements Send {
      * @param [option={}] 额外推送选项
      */
     async send(title: string, desp: string = '', option?: PushDeerOption): Promise<SendResponse<PushDeerResponse>> {
-        Debugger('title: "%s", desp: "%s", option: "%o"', title, desp, option)
+        Debugger('title: "%s", despLength: %d, optionKeys: %O', title, desp?.length ?? 0, option ? Object.keys(option) : [])
         const { type = 'markdown' } = option || {}
         return ajax({
             baseURL: this.PUSH_DEER_ENDPOINT,

@@ -197,7 +197,7 @@ export class WxPusher implements Send {
     }
 
     async send(title: string, desp?: string, option?: WxPusherOption): Promise<SendResponse<WxPusherResponse>> {
-        Debugger('title: "%s", desp: "%s", option: %O', title, desp, option)
+        Debugger('title: "%s", despLength: %d, optionKeys: %O', title, desp?.length ?? 0, option ? Object.keys(option) : [])
         const { contentType = 1, ...args } = option || {}
         const uids = uniq([...option?.uids || [], this.WX_PUSHER_UID])
         const content = `${title}${desp ? `\n${desp}` : ''}`

@@ -121,7 +121,7 @@ export class ServerChanV3 implements Send {
      * @param [option={}] 额外发送选项
      */
     async send(title: string, desp: string = '', option: ServerChanV3Option = {}): Promise<SendResponse<ServerChanV3Response>> {
-        Debugger('title: "%s", desp: "%s", option: %O', title, desp, option)
+        Debugger('title: "%s", despLength: %d, optionKeys: %O', title, desp?.length ?? 0, option ? Object.keys(option) : [])
         if (Array.isArray(option.tags)) {
             option.tags = option.tags.join('|')
         }

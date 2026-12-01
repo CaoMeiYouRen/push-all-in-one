@@ -112,6 +112,22 @@ export function maskSecret(secret: string | null | undefined): string {
 
 const SENSITIVE_KEY_PATTERN = /secret|token|password|passwd|pass|auth|key|webhook|url|proxy|cookie|session/i
 
+const SENSITIVE_TEXT_PATTERN = /((?:access_token|refresh_token|sendkey|apikey|api_key|token|secret|password|passwd|auth|key)\s*"?\s*[=:]\s*"?)([^\s&"',;}\]]+)/gi
+const BEARER_TOKEN_PATTERN = /(Bearer\s+)[A-Za-z0-9._~+/-]+=*/gi
+
+/**
+ * 对纯文本中的常见密钥形态做脱敏。
+ * 用于第三方响应体、错误消息等无法按 key 判断的场景。
+ */
+export function maskSensitiveText(text: string): string {
+    if (!text) {
+        return text
+    }
+    return text
+        .replace(BEARER_TOKEN_PATTERN, '$1***')
+        .replace(SENSITIVE_TEXT_PATTERN, '$1***')
+}
+
 /**
  * 递归脱敏对象中的敏感字段
  * key 包含 secret/token/password/auth/key/webhook 等关键词时，值将被脱敏

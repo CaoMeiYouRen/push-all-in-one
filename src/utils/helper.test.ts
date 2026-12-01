@@ -1,4 +1,4 @@
-import { isHttpURL, isSocksUrl, isNil, isNotNil, isEmpty, isNotEmpty, uniq, maskSecret, maskSensitiveData } from './helper'
+import { isHttpURL, isSocksUrl, isNil, isNotNil, isEmpty, isNotEmpty, uniq, maskSecret, maskSensitiveData, maskSensitiveText } from './helper'
 
 describe('helper', () => {
     it('isHttpURL', () => {
@@ -56,6 +56,12 @@ describe('helper', () => {
         expect(maskSecret('')).toBe('')
         expect(maskSecret(null)).toBe('')
         expect(maskSecret(undefined)).toBe('')
+    })
+    it('maskSensitiveText', () => {
+        expect(maskSensitiveText('{"access_token":"abcdefg"}')).toBe('{"access_token":"***"}')
+        expect(maskSensitiveText('token=abcdefg&name=test')).toBe('token=***&name=test')
+        expect(maskSensitiveText('Authorization: Bearer abcdefg')).toBe('Authorization: Bearer ***')
+        expect(maskSensitiveText('normal text')).toBe('normal text')
     })
     it('maskSensitiveData', () => {
         expect(maskSensitiveData({ app_secret: 'abcdefg' })).toEqual({ app_secret: 'abcd***' })

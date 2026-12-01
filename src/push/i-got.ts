@@ -154,7 +154,7 @@ export class IGot implements Send {
      * @returns
      */
     send(title: string, desp?: string, option?: IGotOption): Promise<SendResponse<IGotResponse>> {
-        Debugger('title: "%s", desp: "%s", option: "%o"', title, desp, option)
+        Debugger('title: "%s", despLength: %d, optionKeys: %O', title, desp?.length ?? 0, option ? Object.keys(option) : [])
         return ajax({
             url: `https://push.hellyw.com/${this.I_GOT_KEY}`,
             method: 'POST',

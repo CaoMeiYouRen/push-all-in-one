@@ -109,7 +109,7 @@ export class WechatRobot implements Send {
      * @param [option] 额外推送选项
      */
     async send(title: string, desp?: string, option?: WechatRobotOption): Promise<SendResponse<WechatRobotResponse>> {
-        Debugger('title: "%s", desp: "%s", option: %O', title, desp, option)
+        Debugger('title: "%s", despLength: %d, optionKeys: %O', title, desp?.length ?? 0, option ? Object.keys(option) : [])
         const { msgtype = 'text', ...args } = option || {}
         const sep = msgtype === 'markdown' ? '\n\n' : '\n'
         const content = `${title}${desp ? `${sep}${desp}` : ''}`

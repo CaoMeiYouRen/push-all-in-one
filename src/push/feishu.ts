@@ -210,7 +210,7 @@ export class Feishu implements Send {
     }
 
     async send(title: string, desp?: string, option?: FeishuOption): Promise<SendResponse> {
-        Debugger('title: "%s", desp: "%s", option: %O', title, desp, option)
+        Debugger('title: "%s", despLength: %d, optionKeys: %O', title, desp?.length ?? 0, option ? Object.keys(option) : [])
         if (!this.accessToken || Date.now() >= this.expiresTime) {
             this.accessToken = await this.getAccessToken()
         }

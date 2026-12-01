@@ -194,7 +194,7 @@ export class Telegram implements Send {
      */
     async send(title: string, desp?: string, option?: TelegramOption): Promise<SendResponse<TelegramResponse>> {
         const url = `https://api.telegram.org/bot${this.TELEGRAM_BOT_TOKEN}/sendMessage`
-        Debugger('title: "%s", desp: "%s", option: %O', title, desp, option)
+        Debugger('title: "%s", despLength: %d, optionKeys: %O', title, desp?.length ?? 0, option ? Object.keys(option) : [])
         const text = `${title}${desp ? `\n${desp}` : ''}`
         return ajax<TelegramResponse>({
             url,

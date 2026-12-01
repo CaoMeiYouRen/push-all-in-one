@@ -281,7 +281,7 @@ export class WechatApp implements Send {
      * @param [option] 额外推送选项
      */
     async send(title: string, desp?: string, option?: WechatAppOption): Promise<SendResponse<WechatAppResponse>> {
-        Debugger('title: "%s", desp: "%s", option: %O', title, desp, maskSensitiveData(option))
+        Debugger('title: "%s", despLength: %d, optionKeys: %O', title, desp?.length ?? 0, option ? Object.keys(option) : [])
         if (!this.ACCESS_TOKEN || Date.now() >= this.expiresTime) {
             this.ACCESS_TOKEN = await this.getAccessToken()
         }

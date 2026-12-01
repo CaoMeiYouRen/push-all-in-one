@@ -2,7 +2,7 @@ import axios, { AxiosResponse, Method, AxiosRequestHeaders } from 'axios'
 import debug from 'debug'
 import { HttpsProxyAgent } from 'https-proxy-agent'
 import { SocksProxyAgent } from 'socks-proxy-agent'
-import { isHttpURL, isSocksUrl, logger, maskSensitiveData } from './helper'
+import { isHttpURL, isSocksUrl, logger, maskSecret, maskSensitiveData, maskSensitiveText } from './helper'
 import { assertSafeHttpUrl, assertSafeProxyUrl } from './url'
 
 const Debugger = debug('push:ajax')
@@ -35,13 +35,23 @@ function getOrigin(url?: string, baseURL?: string): string {
  */
 function formatResponseData(data: unknown): string {
     if (typeof data === 'string') {
-        return data
+        return maskSensitiveText(data)
     }
     try {
         return JSON.stringify(data)
     } catch {
-        return String(data)
+        return maskSensitiveText(String(data))
     }
+}
+
+/**
+ * 生成用于 DEBUG 的响应摘要：对象按 key 脱敏，字符串按常见密钥模式脱敏并截断
+ */
+function summarizeResponseData(data: unknown): unknown {
+    if (typeof data === 'string') {
+        return maskSensitiveText(data).slice(0, 1000)
+    }
+    return maskSensitiveData(data)
 }
 
 /**
@@ -134,9 +144,9 @@ export async function ajax<T = any>(config: AjaxConfig): Promise<AxiosResponse<T
         let httpAgent: HttpsProxyAgent<string> | SocksProxyAgent | null = null
         Debugger('NO_PROXY: %s', process.env.NO_PROXY)
         if (process.env.NO_PROXY !== 'true') {
-            Debugger('HTTP_PROXY: %s', process.env.HTTP_PROXY)
-            Debugger('HTTPS_PROXY: %s', process.env.HTTPS_PROXY)
-            Debugger('SOCKS_PROXY: %s', process.env.SOCKS_PROXY)
+            Debugger('HTTP_PROXY: %s', maskSecret(process.env.HTTP_PROXY))
+            Debugger('HTTPS_PROXY: %s', maskSecret(process.env.HTTPS_PROXY))
+            Debugger('SOCKS_PROXY: %s', maskSecret(process.env.SOCKS_PROXY))
             const { HTTP_PROXY, HTTPS_PROXY, SOCKS_PROXY } = process.env
             if (proxyUrl && (isHttpURL(proxyUrl) || isSocksUrl(proxyUrl))) {
                 assertSafeProxyUrl(proxyUrl)
@@ -170,7 +180,7 @@ export async function ajax<T = any>(config: AjaxConfig): Promise<AxiosResponse<T
                 }
             },
         })
-        Debugger('response data: %O', response.data)
+        Debugger('response data: %O', summarizeResponseData(response.data))
         return response
     } catch (error) {
         const err = error as { response?: AxiosResponse }
@@ -180,7 +190,7 @@ export async function ajax<T = any>(config: AjaxConfig): Promise<AxiosResponse<T
             const origin = getOrigin(responseConfig?.url, responseConfig?.baseURL)
             // 只记录定位问题所需的信息，禁止输出 config/request，避免泄露 url/query/body/header 中的密钥
             logger.error(`[ajax] ${method} ${origin} ${status} ${statusText}: ${formatResponseData(maskSensitiveData(responseData))}`)
-            Debugger('error response: %O', { status, statusText, data: maskSensitiveData(responseData) })
+            Debugger('error response: %O', { status, statusText, data: summarizeResponseData(responseData) })
             return err.response
         }
         throw sanitizeRequestError(error)

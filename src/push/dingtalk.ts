@@ -227,7 +227,7 @@ export class Dingtalk implements Send {
      * @returns
      */
     async send(title: string, desp?: string, option: DingtalkOption = {}): Promise<SendResponse<DingtalkResponse>> {
-        Debugger('title: "%s", desp: "%s", option: %O', title, desp, option)
+        Debugger('title: "%s", despLength: %d, optionKeys: %O', title, desp?.length ?? 0, option ? Object.keys(option) : [])
         const msgtype = option.msgtype || 'text'
         switch (msgtype) {
             case 'text':

@@ -201,7 +201,7 @@ export class OneBot implements Send {
      * @param option 额外推送选项
      */
     async send(title: string, desp: string, option: OneBotOption): Promise<SendResponse<OneBotResponse>> {
-        Debugger('title: "%s", desp: "%s", option: "%o"', title, desp, option)
+        Debugger('title: "%s", despLength: %d, optionKeys: %O', title, desp?.length ?? 0, option ? Object.keys(option) : [])
         // !由于 OneBot 的 option 中带有必填项，所以需要校验
         // 根据 optionSchema 验证 option
         validate(option, OneBot.optionSchema as OptionSchema<OneBotOption>)

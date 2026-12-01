@@ -61,7 +61,7 @@ export class XiZhi implements Send {
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     async send(title: string, desp?: string, option?: XiZhiOption): Promise<SendResponse<XiZhiResponse>> {
-        Debugger('title: "%s", desp: "%s"', title, desp)
+        Debugger('title: "%s", despLength: %d', title, desp?.length ?? 0)
         return ajax({
             url: `https://xizhi.qqoq.net/${this.XI_ZHI_KEY}.send`,
             method: 'POST',

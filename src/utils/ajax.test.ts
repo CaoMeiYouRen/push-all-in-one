@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import axios from 'axios'
+import debug from 'debug'
 
 vi.mock('axios', () => ({
     __esModule: true,
@@ -126,6 +127,27 @@ describe('ajax', () => {
         await expect(ajax({
             url: 'https://example.com/api',
         })).rejects.toThrow('network error')
+    })
+
+    it('should mask tokens in success response debug log', async () => {
+        mockedAxios.mockResolvedValue({
+            data: { access_token: 'ACCESS_TOKEN_SECRET', errcode: 0 },
+            status: 200,
+            statusText: 'OK',
+            headers: {},
+            config: {},
+        } as any)
+        debug.enable('push:ajax')
+        const spy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
+        try {
+            await ajax({ url: 'https://example.com/api' })
+            const logged = spy.mock.calls.map((args) => String(args[0])).join('\n')
+            expect(logged).toContain('response data')
+            expect(logged).not.toContain('ACCESS_TOKEN_SECRET')
+        } finally {
+            spy.mockRestore()
+            debug.disable()
+        }
     })
 
     it('should strip request details from non-response errors', async () => {

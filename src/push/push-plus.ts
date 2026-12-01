@@ -4,7 +4,7 @@ import { ajax } from '@/utils/ajax'
 import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
-import { maskSecret, maskSensitiveData } from '@/utils/helper'
+import { maskSecret } from '@/utils/helper'
 
 const Debugger = debug('push:push-plus')
 /**
@@ -220,7 +220,7 @@ export class PushPlus implements Send {
      * @param [option] 额外推送选项
      */
     send(title: string, desp: string = '', option?: PushPlusOption): Promise<SendResponse<PushPlusResponse>> {
-        Debugger('title: "%s", desp: "%s", option: "%o"', title, desp, maskSensitiveData(option))
+        Debugger('title: "%s", despLength: %d, optionKeys: %O', title, desp?.length ?? 0, option ? Object.keys(option) : [])
         const { template = 'html', channel = 'wechat', ...args } = option || {}
         const content = desp || title
         return ajax({

@@ -4,7 +4,7 @@ import { ajax } from '@/utils/ajax'
 import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
-import { maskSecret, maskSensitiveData } from '@/utils/helper'
+import { maskSecret } from '@/utils/helper'
 import { assertSafeHttpUrl } from '@/utils/url'
 
 const Debugger = debug('push:discord')
@@ -127,7 +127,7 @@ export class Discord implements Send {
      * @param [option] 额外选项
      */
     async send(title: string, desp?: string, option?: DiscordOption): Promise<SendResponse<DiscordResponse>> {
-        Debugger('title: "%s", desp: "%s", option: %o', title, desp, maskSensitiveData(option))
+        Debugger('title: "%s", despLength: %d, optionKeys: %O', title, desp?.length ?? 0, option ? Object.keys(option) : [])
         const { username, avatar_url, ...args } = option || {}
         const proxyUrl = this.proxyUrl
         const content = `${title}${desp ? `\n${desp}` : ''}`

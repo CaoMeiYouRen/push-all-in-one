@@ -342,7 +342,7 @@ export class Ntfy implements Send {
     }
 
     async send(title: string, desp: string, option?: NtfyOption): Promise<SendResponse<NtfyResponse>> {
-        Debugger('option: "%o"', option)
+        Debugger('optionKeys: %O', option ? Object.keys(option) : [])
         const { message, body, priority, tags, markdown, delay, click, attach, filename, icon, actions, cache, firebase, unifiedPush, email, call, contentType, file } = option || {}
         const headers: any = {}
         if (this.NTFY_AUTH) {
@@ -408,7 +408,7 @@ export class Ntfy implements Send {
         }
         Debugger('headers: "%o"', maskSensitiveData(headers))
         const data = desp || body || message
-        Debugger('data: "%s"', data)
+        Debugger('dataLength: %d', data?.length ?? 0)
         // 主题只作为单个 path segment 拼接，避免 //host 或绝对 URL 覆盖 NTFY_URL
         const topic = this.NTFY_TOPIC.replace(/^\/+|\/+$/g, '')
         if (!topic) {

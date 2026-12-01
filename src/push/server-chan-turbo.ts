@@ -156,7 +156,7 @@ export class ServerChanTurbo implements Send {
      * @param [option={}] 额外发送选项
      */
     async send(title: string, desp: string = '', option: ServerChanTurboOption = {}): Promise<SendResponse<ServerChanTurboResponse>> {
-        Debugger('title: "%s", desp: "%s", option: %O', title, desp, option)
+        Debugger('title: "%s", despLength: %d, optionKeys: %O', title, desp?.length ?? 0, option ? Object.keys(option) : [])
         if (option.noip === 1 || option.noip === true) {
             option.noip = '1'
         }
