@@ -42,11 +42,31 @@ describe('CustomEmail', () => {
         expect(mockedCreateTransport).toHaveBeenCalledWith({
             host: 'smtp.example.com',
             port: 465,
+            secure: true,
+            requireTLS: false,
             auth: {
                 user: 'from@example.com',
                 pass: 'authpass123',
             },
         })
+    })
+
+    it('should require STARTTLS on non-465 ports by default', () => {
+        new CustomEmail({ ...emailConfig, EMAIL_PORT: 587 })
+        expect(mockedCreateTransport).toHaveBeenCalledWith(expect.objectContaining({
+            port: 587,
+            secure: false,
+            requireTLS: true,
+        }))
+    })
+
+    it('should allow explicitly disabling STARTTLS requirement', () => {
+        new CustomEmail({ ...emailConfig, EMAIL_PORT: 25, EMAIL_REQUIRE_TLS: false })
+        expect(mockedCreateTransport).toHaveBeenCalledWith(expect.objectContaining({
+            port: 25,
+            secure: false,
+            requireTLS: false,
+        }))
     })
 
     it('should throw error when transporter verify fails', async () => {

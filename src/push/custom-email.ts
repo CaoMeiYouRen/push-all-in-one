@@ -47,6 +47,14 @@ export interface CustomEmailConfig {
      * 默认关闭；仅在调用方完全可信时开启，避免 attachments/headers 等字段被滥用。
      */
     EMAIL_ALLOW_ADVANCED_OPTIONS?: boolean
+    /**
+     * 是否使用隐式 TLS。默认端口 465 为 true，其他端口为 false。
+     */
+    EMAIL_SECURE?: boolean
+    /**
+     * 非隐式 TLS 时是否强制 STARTTLS。默认 true；设为 false 才允许明文连接。
+     */
+    EMAIL_REQUIRE_TLS?: boolean
 }
 
 export type CustomEmailConfigSchema = ConfigSchema<CustomEmailConfig>
@@ -110,6 +118,20 @@ export const customEmailConfigSchema: CustomEmailConfigSchema = {
         description: '开启后 option 可透传完整的 nodemailer Mail.Options（含 attachments、headers 等），仅限调用方完全可信时使用；默认关闭',
         required: false,
         default: false,
+    },
+    EMAIL_SECURE: {
+        type: 'boolean',
+        title: '使用隐式 TLS',
+        description: '是否使用隐式 TLS。默认端口 465 为 true，其他端口为 false',
+        required: false,
+        default: false,
+    },
+    EMAIL_REQUIRE_TLS: {
+        type: 'boolean',
+        title: '强制 STARTTLS',
+        description: '非隐式 TLS 时是否强制 STARTTLS。默认 true；设为 false 才允许明文连接',
+        required: false,
+        default: true,
     },
 } as const
 
@@ -216,9 +238,14 @@ export class CustomEmail implements Send {
         validate(config, CustomEmail.configSchema)
         assertSafeHost(this.config.EMAIL_HOST)
         const { EMAIL_AUTH_USER, EMAIL_AUTH_PASS, EMAIL_HOST, EMAIL_PORT } = this.config
+        const port = Number(EMAIL_PORT)
+        const secure = this.config.EMAIL_SECURE ?? port === 465
+        const requireTLS = this.config.EMAIL_REQUIRE_TLS ?? !secure
         this.transporter = createTransport({
             host: EMAIL_HOST,
-            port: Number(EMAIL_PORT),
+            port,
+            secure,
+            requireTLS,
             auth: {
                 user: EMAIL_AUTH_USER,
                 pass: EMAIL_AUTH_PASS,
