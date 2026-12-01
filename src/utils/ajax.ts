@@ -125,9 +125,15 @@ interface AjaxConfig {
  */
 export async function ajax<T = any>(config: AjaxConfig): Promise<AxiosResponse<T>> {
     try {
+        // 只输出请求元信息，禁止输出 query/body/header 值，避免消息正文与密钥进入日志
         Debugger('ajax config: %O', {
-            ...maskSensitiveData(config),
+            method: config.method || 'GET',
             url: getOrigin(config.url, config.baseURL),
+            headerKeys: Object.keys(config.headers || {}),
+            queryKeys: Object.keys(config.query || {}),
+            dataType: typeof config.data,
+            dataLength: typeof config.data === 'string' ? config.data.length : undefined,
+            proxyUrl: maskSecret(config.proxyUrl),
         })
         const { url, query = {}, method = 'GET', baseURL = '', proxyUrl } = config
         const targetUrl = resolveTargetUrl(url, baseURL)

@@ -47,7 +47,7 @@ export type MetaPushConfig<T extends PushType = PushType> = {
  */
 export async function runPushAllInOne<T extends PushType>(title: string, desp: string, pushConfig: MetaPushConfig<T>): Promise<SendResponse<any>> {
     const { type, config, option } = pushConfig
-    if (PushAllInOne[type]) {
+    if (Object.hasOwn(PushAllInOne, type)) {
         const push = new PushAllInOne[type](config as any)
         return push.send(title, desp, option as any)
     }

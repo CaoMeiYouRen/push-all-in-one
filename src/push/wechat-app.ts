@@ -237,7 +237,12 @@ export class WechatApp implements Send {
 
     constructor(config: WechatAppConfig) {
         Debugger('config: %O', maskSensitiveData(config))
-        Object.assign(this, config)
+        // 只赋值白名单字段，避免 config 覆盖 ACCESS_TOKEN/expiresTime 等内部状态
+        this.WECHAT_APP_CORPID = config.WECHAT_APP_CORPID
+        this.WECHAT_APP_SECRET = config.WECHAT_APP_SECRET
+        this.WECHAT_APP_AGENTID = config.WECHAT_APP_AGENTID
+        this.ACCESS_TOKEN = ''
+        this.expiresTime = 0
         // 根据 configSchema 验证 config
         validate(config, WechatApp.configSchema)
     }

@@ -175,7 +175,9 @@ export class Telegram implements Send {
 
     constructor(config: TelegramConfig) {
         Debugger('config: %O', maskSensitiveData(config))
-        Object.assign(this, config)
+        // 只赋值白名单字段，避免 config 覆盖内部状态
+        this.TELEGRAM_BOT_TOKEN = config.TELEGRAM_BOT_TOKEN
+        this.TELEGRAM_CHAT_ID = config.TELEGRAM_CHAT_ID
         // 根据 configSchema 验证 config
         validate(config, Telegram.configSchema)
         if (config.PROXY_URL) {
