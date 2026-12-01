@@ -24,7 +24,7 @@ describe('PushPlus', () => {
         const result = await pushplus.send('测试标题', '测试内容')
         expect(result.data).toEqual({ code: 200 })
         const [config] = mockedAjax.mock.calls[0]
-        expect(config.url).toBe('http://www.pushplus.plus/send')
+        expect(config.url).toBe('https://www.pushplus.plus/send')
         expect(config.method).toBe('POST')
         expect(config.headers).toEqual({
             'Content-Type': 'application/json',

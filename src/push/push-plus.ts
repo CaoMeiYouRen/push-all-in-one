@@ -224,7 +224,7 @@ export class PushPlus implements Send {
         const { template = 'html', channel = 'wechat', ...args } = option || {}
         const content = desp || title
         return ajax({
-            url: 'http://www.pushplus.plus/send',
+            url: 'https://www.pushplus.plus/send',
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
