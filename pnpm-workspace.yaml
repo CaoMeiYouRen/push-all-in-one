@@ -3,6 +3,7 @@ allowBuilds:
   esbuild: true
   unrs-resolver: true
 overrides:
+  cross-spawn: ^7.1.0
   brace-expansion: ^2.1.2
   tmp: ^0.2.4
   "@semantic-release/npm": ^13.1.0
