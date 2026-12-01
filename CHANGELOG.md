@@ -1,5 +1,19 @@
 # push-all-in-one
 
+## [4.7.2](https://github.com/CaoMeiYouRen/push-all-in-one/compare/v4.7.1...v4.7.2) (2026-12-01)
+
+
+### 🐛 Bug 修复
+
+* **ajax:** 清理网络错误中的请求配置避免密钥泄露 ([007370c](https://github.com/CaoMeiYouRen/push-all-in-one/commit/007370c))
+* **custom-email:** 限制 option 透传防止任意文件读取 ([511fedf](https://github.com/CaoMeiYouRen/push-all-in-one/commit/511fedf))
+* **custom-email:** 非 465 端口默认强制 STARTTLS ([35142d4](https://github.com/CaoMeiYouRen/push-all-in-one/commit/35142d4))
+* **deps:** 升级 semantic-release-cmyr-config 至 1.1.1 ([fadf3b7](https://github.com/CaoMeiYouRen/push-all-in-one/commit/fadf3b7))
+* **push-plus:** 改用 HTTPS 传输令牌与消息 ([743a1e4](https://github.com/CaoMeiYouRen/push-all-in-one/commit/743a1e4))
+* 增加出站 URL 安全校验并修复 ntfy 主题覆盖主机 ([e928411](https://github.com/CaoMeiYouRen/push-all-in-one/commit/e928411))
+* 收紧渠道实例赋值并精简请求调试日志 ([e8c422d](https://github.com/CaoMeiYouRen/push-all-in-one/commit/e8c422d))
+* 脱敏调试日志中的响应令牌与消息正文 ([638678b](https://github.com/CaoMeiYouRen/push-all-in-one/commit/638678b))
+
 ## [4.7.1](https://github.com/CaoMeiYouRen/push-all-in-one/compare/v4.7.0...v4.7.1) (2026-11-29)
 
 
