@@ -5,6 +5,7 @@ import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
 import { maskSecret } from '@/utils/helper'
+import { resolveServerChanEndpoint } from '@/utils/server-chan'
 
 const Debugger = debug('push:server-chan-turbo')
 
@@ -25,7 +26,7 @@ export const serverChanTurboConfigSchema: ServerChanTurboConfigSchema = {
     SERVER_CHAN_TURBO_SENDKEY: {
         type: 'string',
         title: 'SCTKEY',
-        description: 'Server酱 Turbo 的 SCTKEY。请前往 https://sct.ftqq.com/sendkey 领取',
+        description: 'Server酱 Turbo 的 SCTKEY（也兼容 Server酱³ 与 Server酱 Max SendKey）。请前往 https://sct.ftqq.com/sendkey 或 https://doc.max.ft07.com/ 领取',
         required: true,
     },
 } as const
@@ -133,10 +134,15 @@ export class ServerChanTurbo implements Send {
      */
     constructor(config: ServerChanTurboConfig) {
         const { SERVER_CHAN_TURBO_SENDKEY } = config
-        this.SCTKEY = SERVER_CHAN_TURBO_SENDKEY
-        Debugger('set SCTKEY: "%s"', maskSecret(this.SCTKEY))
+        Debugger('set SCTKEY: "%s"', maskSecret(SERVER_CHAN_TURBO_SENDKEY))
         // 根据 configSchema 验证 config
         validate(config, ServerChanTurbo.configSchema)
+        const endpoint = resolveServerChanEndpoint(SERVER_CHAN_TURBO_SENDKEY, {
+            fieldName: 'SERVER_CHAN_TURBO_SENDKEY',
+            allowTurboFallback: true,
+        })
+        this.SCTKEY = endpoint.sendkey
+        this.url = endpoint.url
     }
 
     /**
@@ -145,6 +151,8 @@ export class ServerChanTurbo implements Send {
      * @private 请前往 https://sct.ftqq.com/sendkey 领取
      */
     private SCTKEY: string
+
+    private url: string
 
     /**
      * 发送消息
@@ -157,16 +165,17 @@ export class ServerChanTurbo implements Send {
      */
     async send(title: string, desp: string = '', option: ServerChanTurboOption = {}): Promise<SendResponse<ServerChanTurboResponse>> {
         Debugger('title: "%s", despLength: %d, optionKeys: %O', title, desp?.length ?? 0, option ? Object.keys(option) : [])
-        if (option.noip === 1 || option.noip === true) {
-            option.noip = '1'
+        const payloadOption: ServerChanTurboOption = { ...option }
+        if (payloadOption.noip === 1 || payloadOption.noip === true) {
+            payloadOption.noip = '1'
         }
         const data = {
             text: title,
             desp,
-            ...option,
+            ...payloadOption,
         }
         return ajax({
-            url: `https://sctapi.ftqq.com/${this.SCTKEY}.send`,
+            url: this.url,
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
