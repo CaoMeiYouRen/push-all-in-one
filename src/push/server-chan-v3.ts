@@ -5,6 +5,7 @@ import { SendResponse } from '@/interfaces/response'
 import { ConfigSchema, OptionSchema } from '@/interfaces/schema'
 import { validate } from '@/utils/validate'
 import { maskSecret } from '@/utils/helper'
+import { resolveServerChanEndpoint } from '@/utils/server-chan'
 
 const Debugger = debug('push:server-chan-v3')
 
@@ -20,7 +21,7 @@ export const serverChanV3ConfigSchema: ServerChanV3ConfigSchema = {
     SERVER_CHAN_V3_SENDKEY: {
         type: 'string',
         title: 'SENDKEY',
-        description: '请前往 https://sc3.ft07.com/sendkey 领取',
+        description: '请前往 https://sc3.ft07.com/sendkey 领取（也兼容 Server酱 Max SendKey，见 https://doc.max.ft07.com/）',
         required: true,
     },
 } as const
@@ -92,6 +93,8 @@ export class ServerChanV3 implements Send {
 
     private uid: string = ''
 
+    private url: string
+
     /**
      * 创建 ServerChanV3 实例
      * @author CaoMeiYouRen
@@ -100,15 +103,16 @@ export class ServerChanV3 implements Send {
      */
     constructor(config: ServerChanV3Config) {
         const { SERVER_CHAN_V3_SENDKEY } = config
-        const sendkey = SERVER_CHAN_V3_SENDKEY
-        this.sendkey = sendkey
-        Debugger('set sendkey: "%s"', maskSecret(sendkey))
+        Debugger('set sendkey: "%s"', maskSecret(SERVER_CHAN_V3_SENDKEY))
         // 根据 configSchema 验证 config
         validate(config, ServerChanV3.configSchema)
-        this.uid = this.sendkey.match(/^sctp(\d+)t/)?.[1] || ''
-        if (!this.uid) {
-            throw new Error('SERVER_CHAN_V3_SENDKEY 不合法！')
-        }
+        const endpoint = resolveServerChanEndpoint(SERVER_CHAN_V3_SENDKEY, {
+            fieldName: 'SERVER_CHAN_V3_SENDKEY',
+            allowTurboFallback: false,
+        })
+        this.sendkey = endpoint.sendkey
+        this.uid = endpoint.uid || ''
+        this.url = endpoint.url
     }
 
     /**
@@ -122,16 +126,17 @@ export class ServerChanV3 implements Send {
      */
     async send(title: string, desp: string = '', option: ServerChanV3Option = {}): Promise<SendResponse<ServerChanV3Response>> {
         Debugger('title: "%s", despLength: %d, optionKeys: %O', title, desp?.length ?? 0, option ? Object.keys(option) : [])
-        if (Array.isArray(option.tags)) {
-            option.tags = option.tags.join('|')
+        const payloadOption: ServerChanV3Option = { ...option }
+        if (Array.isArray(payloadOption.tags)) {
+            payloadOption.tags = payloadOption.tags.join('|')
         }
         const data = {
             text: title,
             desp,
-            ...option,
+            ...payloadOption,
         }
         return ajax({
-            url: `https://${this.uid}.push.ft07.com/send/${this.sendkey}.send`,
+            url: this.url,
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
