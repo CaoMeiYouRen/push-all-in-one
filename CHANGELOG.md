@@ -1,5 +1,17 @@
 # push-all-in-one
 
+# [4.8.0](https://github.com/CaoMeiYouRen/push-all-in-one/compare/v4.7.3...v4.8.0) (2026-12-06)
+
+
+### ✨ 新功能
+
+* **server-chan:** 支持 Server酱 Max (scx-) SendKey 路由与校验 ([a58d349](https://github.com/CaoMeiYouRen/push-all-in-one/commit/a58d349))
+
+
+### 📦 代码重构
+
+* **server-chan:** 移除路由解析后的冗余私有字段 ([5eb24d7](https://github.com/CaoMeiYouRen/push-all-in-one/commit/5eb24d7))
+
 ## [4.7.3](https://github.com/CaoMeiYouRen/push-all-in-one/compare/v4.7.2...v4.7.3) (2026-12-01)
 
 
