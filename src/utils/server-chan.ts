@@ -5,6 +5,7 @@ export interface ResolvedServerChanEndpoint {
     sendkey: string
     url: string
     uid?: string
+    /** 命中的 SendKey 变体，保留用于日志与排障 */
     variant: 'max' | 'v3' | 'turbo'
 }
 

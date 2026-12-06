@@ -82,17 +82,6 @@ export class ServerChanV3 implements Send {
     static readonly configSchema = serverChanV3ConfigSchema
     static readonly optionSchema = serverChanV3OptionSchema
 
-    /**
-     * 请前往 https://sc3.ft07.com/sendkey 领取
-     *
-     * @author CaoMeiYouRen
-     * @date 2024-10-04
-     * @private
-     */
-    private sendkey: string
-
-    private uid: string = ''
-
     private url: string
 
     /**
@@ -110,8 +99,6 @@ export class ServerChanV3 implements Send {
             fieldName: 'SERVER_CHAN_V3_SENDKEY',
             allowTurboFallback: false,
         })
-        this.sendkey = endpoint.sendkey
-        this.uid = endpoint.uid || ''
         this.url = endpoint.url
     }
 

@@ -141,16 +141,8 @@ export class ServerChanTurbo implements Send {
             fieldName: 'SERVER_CHAN_TURBO_SENDKEY',
             allowTurboFallback: true,
         })
-        this.SCTKEY = endpoint.sendkey
         this.url = endpoint.url
     }
-
-    /**
-     *
-     *
-     * @private 请前往 https://sct.ftqq.com/sendkey 领取
-     */
-    private SCTKEY: string
 
     private url: string
 
