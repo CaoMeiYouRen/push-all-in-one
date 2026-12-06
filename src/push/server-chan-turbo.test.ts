@@ -42,6 +42,15 @@ describe('ServerChanTurbo', () => {
         expect((config.data as any).noip).toBe('1')
     })
 
+    it('should not mutate the provided option object', async () => {
+        const serverChanTurbo = new ServerChanTurbo({ SERVER_CHAN_TURBO_SENDKEY: 'SCTtestkey123' })
+        const option = { noip: 1 as const }
+        await serverChanTurbo.send('测试标题', '测试内容', option)
+        expect(option).toEqual({ noip: 1 })
+        const [config] = mockedAjax.mock.calls[0]
+        expect((config.data as any).noip).toBe('1')
+    })
+
     it('should route ServerChan Max sendkey to max.ft07.com and preserve case', async () => {
         const sendkey = 'scx-12345-AbCdEfGhIjKlMnOpQrStUvWx'
         const serverChanTurbo = new ServerChanTurbo({ SERVER_CHAN_TURBO_SENDKEY: `  ${sendkey}  ` })

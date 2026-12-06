@@ -46,6 +46,15 @@ describe('ServerChanV3', () => {
         expect((config.data as any).tags).toBe('a|b')
     })
 
+    it('should not mutate the provided option object', async () => {
+        const serverChanV3 = new ServerChanV3({ SERVER_CHAN_V3_SENDKEY: 'sctp442txxx' })
+        const option = { tags: ['a', 'b'] }
+        await serverChanV3.send('测试标题', '测试内容', option)
+        expect(option).toEqual({ tags: ['a', 'b'] })
+        const [config] = mockedAjax.mock.calls[0]
+        expect((config.data as any).tags).toBe('a|b')
+    })
+
     it('should route ServerChan Max sendkey to max.ft07.com and preserve case', async () => {
         const sendkey = 'scx-12345-AbCdEfGhIjKlMnOpQrStUvWx'
         const serverChanV3 = new ServerChanV3({ SERVER_CHAN_V3_SENDKEY: `  ${sendkey}  ` })
