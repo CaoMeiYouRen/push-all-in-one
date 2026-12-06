@@ -27,9 +27,9 @@
   </a>
 </p>
 
-> Push All In One！支持 Server 酱(以及 Server 酱³)、自定义邮件、钉钉机器人、企业微信机器人、企业微信应用、飞书、pushplus、WxPusher、iGot 、Qmsg、息知、PushDeer、WPUSH、Discord、OneBot、Telegram、ntfy 等多种推送方式。
+> Push All In One！支持 Server 酱(以及 Server 酱³、Server 酱 Max)、自定义邮件、钉钉机器人、企业微信机器人、企业微信应用、飞书、pushplus、WxPusher、iGot 、Qmsg、息知、PushDeer、WPUSH、Discord、OneBot、Telegram、ntfy 等多种推送方式。
 >
-> Push All In One! Supports multiple push methods including Server Chan (and Server Chan³), custom email, DingTalk robot, WeChat Work robot, WeChat Work application, Feishu, pushplus, WxPusher, iGot, Qmsg, XiZhi, PushDeer, WPUSH, Discord, OneBot, Telegram, ntfy and more.
+> Push All In One! Supports multiple push methods including Server Chan (and Server Chan³, Server Chan Max), custom email, DingTalk robot, WeChat Work robot, WeChat Work application, Feishu, pushplus, WxPusher, iGot, Qmsg, XiZhi, PushDeer, WPUSH, Discord, OneBot, Telegram, ntfy and more.
 >
 > 温馨提示：出于安全考虑， **所有** 推送方式请在 **服务端** 使用！请勿在 **客户端(网页端)** 使用！
 >
@@ -77,6 +77,18 @@ npm i push-all-in-one -S
 `title` 为 `消息标题`，`desp` 为 `消息描述`，`options` 为该推送方式的`额外推送选项`，具体请参考各个推送渠道的注释。
 
 > 不知道如何设置配置？请前往 [push-all-in-cloud 配置生成器](https://push.cmyr.dev/) 在线生成 `push-all-in-one` 和 `push-all-in-cloud` 通用配置。
+
+### Server酱 SendKey 路由
+
+`ServerChanTurbo` 与 `ServerChanV3` 会根据 SendKey 形态自动选择推送入口，并先去除 SendKey 首尾空白：
+
+| SendKey 形态 | 推送入口 | ServerChanTurbo | ServerChanV3 |
+| --- | --- | --- | --- |
+| `scx-<uid>-<secret>`（Server酱 Max，区分大小写） | `https://<uid>.max.ft07.com/<sendkey>.send` | 支持 | 支持 |
+| `sctp<uid>t...`（Server酱³） | `https://<uid>.push.ft07.com/send/<sendkey>.send` | 支持 | 支持 |
+| 其它（如 `SCT...`，Server酱 Turbo） | `https://sctapi.ftqq.com/<sendkey>.send` | 支持 | 不支持 |
+
+`scx-` / `sctp` 前缀格式非法时会直接报错，不会静默回退到 `sctapi.ftqq.com`。Server酱 Max 文档：<https://doc.max.ft07.com/>
 
 ## 🔐 安全说明 / Security
 
@@ -132,6 +144,14 @@ const serverChanV3 = new ServerChanV3({
     SERVER_CHAN_V3_SENDKEY,
 })
 serverChanV3.send('你好', '你好，我很可爱 - Server酱³', {})
+
+// Server酱 Max：SendKey 形如 scx-<uid>-<secret>，ServerChanTurbo 与 ServerChanV3 均可直接使用
+// 官方文档：https://doc.max.ft07.com/
+const SERVER_CHAN_MAX_SENDKEY = 'scx-12345-XXXXXXXXXXXXXXXXXXXXXXXX'
+const serverChanMax = new ServerChanV3({
+    SERVER_CHAN_V3_SENDKEY: SERVER_CHAN_MAX_SENDKEY,
+})
+serverChanMax.send('你好', '你好，我很可爱 - Server酱 Max', {})
 
 // 【推荐】自定义邮件，基于 nodemailer 实现，官方文档: https://github.com/nodemailer/nodemailer
 const customEmail = new CustomEmail({
