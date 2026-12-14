@@ -8,3 +8,14 @@ pull_request_rules:
     actions:
       merge:
         method: rebase
+
+  - name: automatic merge for dependfix bot pull requests
+    conditions:
+      - base=master
+      - -draft
+      - author~=^(.+?\+)?dependfix\[bot\]$
+      - label!=duplicate
+      - check-success=Test
+    actions:
+      merge:
+        method: rebase
