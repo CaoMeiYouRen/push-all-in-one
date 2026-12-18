@@ -1,10 +1,11 @@
 pull_request_rules:
   - name: automatic merge for Dependabot pull requests
     conditions:
+      - base=master
+      - -draft
       - check-success=Test
       - author~=^dependabot(|-preview)\[bot\]$
       - label=dependencies
-      # - base=master
     actions:
       merge:
         method: rebase
