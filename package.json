@@ -78,13 +78,13 @@
     "@types/mocha": "^10.0.1",
     "@types/module-alias": "^2.0.0",
     "@types/node": "^26.0.1",
-    "@vitest/coverage-v8": "^4.1.11",
+    "@vitest/coverage-v8": "^5.1.2",
     "commitizen": "^4.2.3",
     "commitlint-config-cmyr": "^1.0.0",
     "cross-env": "^10.0.0",
     "cz-conventional-changelog-cmyr": "^2.0.0",
     "eslint": "^10.17.0",
-    "eslint-config-cmyr": "^3.0.0-beta.4",
+    "eslint-config-cmyr": "^3.0.0",
     "husky": "^9.0.5",
     "lint-staged": "^17.0.7",
     "lodash": "^4.18.1",
@@ -101,7 +101,7 @@
     "tsx": "^4.21.0",
     "typescript": "^6.0.3",
     "vite": "^8.2.2",
-    "vitest": "^4.1.11"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@colors/colors": "^1.5.0",
