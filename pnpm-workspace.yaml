@@ -10,7 +10,7 @@ overrides:
   postcss: ^8.5.16
   fast-uri: ^3.1.4
   js-yaml: ^4.3.0
-  glob: ^11.1.0
+  glob: ^15.0.19
   handlebars: ^4.7.9
   fast-xml-parser: ^5.5.9
   flatted: ^3.4.2
@@ -24,8 +24,6 @@ overrides:
   diff@5: ^5.2.2
   "@isaacs/brace-expansion": ^5.0.1
   minimatch@3: ^3.1.5
-  minimatch@9: ^9.0.9
-  minimatch@10: ^10.2.5
   picomatch@2: ^2.3.2
   picomatch@4: ^4.0.4
   serialize-javascript: ^7.0.3
@@ -34,3 +32,9 @@ overrides:
   diff: ^8.0.3
   katex: ^0.19.0
   "@vitest/mocker": ^5.1.2
+minimumReleaseAgeExclude:
+  - '@isaacs/nonrecursive-glob-match@1.1.14'
+  - glob@15.0.19
+  - minimatch@11.0.30
+  - path-scurry@4.1.8
+  - rimraf@6.1.7
