@@ -32,6 +32,7 @@ overrides:
   diff: ^8.0.3
   katex: ^0.19.0
   "@vitest/mocker": ^5.1.2
+  minimatch: ^11.0.25
 minimumReleaseAgeExclude:
   - '@isaacs/nonrecursive-glob-match@1.1.14'
   - glob@15.0.19
