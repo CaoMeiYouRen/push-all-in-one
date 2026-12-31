@@ -50,8 +50,8 @@ importers:
         specifier: ^4.3.1
         version: 4.4.3(supports-color@8.1.1)
       https-proxy-agent:
-        specifier: 9.1.0
-        version: 9.1.0(supports-color@8.1.1)
+        specifier: 9.1.1
+        version: 9.1.1(supports-color@8.1.1)
       nodemailer:
         specifier: ^10.6.1
         version: 10.6.1
@@ -1187,6 +1187,10 @@ packages:
     resolution: {integrity: sha512-TQf59BsZnytt8GdJKLPfUZ54g/iaUL2OWDSFCCvMOhsHduDQxO8xC4PNeyIkVcA5KwL2phPSv0douC0fgWzmnA==}
     engines: {node: '>= 20'}
 
+  agent-base@9.0.1:
+    resolution: {integrity: sha512-X+DyIGm74CngI4yfZLr3L5Ck5SoH2ItAXirT5iqP92UckAY4pCeTwRDTX+RclaCtO7WkTMP+OcHIHQ4qcDxPeA==}
+    engines: {node: '>= 20'}
+
   aggregate-error@5.0.0:
     resolution: {integrity: sha512-gOsf2YwSlleG6IjRYG2A7k0HmBMEo6qVNk9Bp/EaLgAJT5ngH6PXbqa4ItvnEwCm/velL5jAnQgsHsWnjhGmvw==}
     engines: {node: '>=18'}
@@ -2139,8 +2143,8 @@ packages:
     resolution: {integrity: sha512-dFcAjpTQFgoLMzC2VwU+C/CbS7uRL0lWmxDITmqm7C+7F0Odmj6s9l6alZc6AELXhrnggM2CeWSXHGOdX2YtwA==}
     engines: {node: '>= 6'}
 
-  https-proxy-agent@9.1.0:
-    resolution: {integrity: sha512-ag87y7cJJ9/3+GxFr8Oy4O5faDsGRGnBGsJj/YjOSsSx/5eadKLYTMPlzuR6obgoCDDm0abAAZitXXQkMOPSpA==}
+  https-proxy-agent@9.1.1:
+    resolution: {integrity: sha512-igOoinoVsf0R90H1SLF8wGERwPU316wY84YtLle2F1qJWt+syUowbhM2mEfuum0mrkKjhmv8Z0Nr9QWtXAyh+Q==}
     engines: {node: '>= 20'}
 
   human-signals@5.0.0:
@@ -2986,6 +2990,15 @@ packages:
 
   proxy-agent-negotiate@1.1.0:
     resolution: {integrity: sha512-N8IBcM3UgCVzz2L2Lqv8DVntDnnC8/hiV4nEDUPkqq72TPUgYWjQc+bdZlBPZK9LzPAvOY//gAt0S0DApoOXWQ==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      kerberos: ^2.0.0
+    peerDependenciesMeta:
+      kerberos:
+        optional: true
+
+  proxy-agent-negotiate@1.1.1:
+    resolution: {integrity: sha512-fkaDmvPmDRIOfY4K0yL8fa/o+Cs1OtPN6TL9W/vRB69Ez5X4Mi3oqAMAv0ZgMRx/dEU3Jj2du5B40lodq14IKA==}
     engines: {node: '>= 20'}
     peerDependencies:
       kerberos: ^2.0.0
@@ -4522,7 +4535,7 @@ snapshots:
       debug: 4.4.3(supports-color@8.1.1)
       dir-glob: 3.0.1
       http-proxy-agent: 9.1.0(supports-color@8.1.1)
-      https-proxy-agent: 9.1.0(supports-color@8.1.1)
+      https-proxy-agent: 9.1.1(supports-color@8.1.1)
       issue-parser: 7.0.2
       lodash-es: 4.18.1
       mime: 4.1.0
@@ -4866,6 +4879,8 @@ snapshots:
       - supports-color
 
   agent-base@9.0.0: {}
+
+  agent-base@9.0.1: {}
 
   aggregate-error@5.0.0:
     dependencies:
@@ -6027,11 +6042,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  https-proxy-agent@9.1.0(supports-color@8.1.1):
+  https-proxy-agent@9.1.1(supports-color@8.1.1):
     dependencies:
-      agent-base: 9.0.0
+      agent-base: 9.0.1
       debug: 4.4.3(supports-color@8.1.1)
-      proxy-agent-negotiate: 1.1.0
+      proxy-agent-negotiate: 1.1.1
     transitivePeerDependencies:
       - kerberos
       - supports-color
@@ -6753,6 +6768,8 @@ snapshots:
   proto-list@1.2.4: {}
 
   proxy-agent-negotiate@1.1.0: {}
+
+  proxy-agent-negotiate@1.1.1: {}
 
   punycode@2.3.1: {}
 
